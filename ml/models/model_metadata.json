@@ -1,0 +1,216 @@
+{
+  "model_version": "1.0.0",
+  "selected_model": "Random Forest",
+  "selection_criterion": "Minimum cost-weighted error (5x false-negative penalty + 1x false-positive penalty), breaking ties by F2-score and PR-AUC rather than accuracy.",
+  "trained_at": "2026-12-11T05:58:51.596207+00:00",
+  "dataset_path": "cement_predictive_maintenance.csv",
+  "dataset_summary": {
+    "total_samples": 10000,
+    "train_samples": 8000,
+    "test_samples": 2000,
+    "failure_rate": 0.032,
+    "positive_samples": 320,
+    "negative_samples": 9680
+  },
+  "feature_names": [
+    "air_temperature",
+    "process_temperature",
+    "rotational_speed",
+    "torque",
+    "tool_wear",
+    "vibration",
+    "operating_hours",
+    "power_consumption",
+    "temp_delta",
+    "mechanical_power_kw",
+    "power_load_ratio",
+    "wear_hours_index",
+    "vibration_torque_stress",
+    "equipment_type_Cement Ball Mill",
+    "equipment_type_Clinker Cooler",
+    "equipment_type_Conveyor Belt",
+    "equipment_type_Grinding System",
+    "equipment_type_Industrial Motors",
+    "equipment_type_Raw Mill",
+    "equipment_type_Rotary Kiln",
+    "equipment_type_Separator"
+  ],
+  "feature_importances": [
+    {
+      "feature": "tool_wear",
+      "importance": 0.196123
+    },
+    {
+      "feature": "wear_hours_index",
+      "importance": 0.140738
+    },
+    {
+      "feature": "air_temperature",
+      "importance": 0.096533
+    },
+    {
+      "feature": "vibration_torque_stress",
+      "importance": 0.087274
+    },
+    {
+      "feature": "process_temperature",
+      "importance": 0.077705
+    },
+    {
+      "feature": "vibration",
+      "importance": 0.068602
+    },
+    {
+      "feature": "power_consumption",
+      "importance": 0.057216
+    },
+    {
+      "feature": "torque",
+      "importance": 0.052691
+    },
+    {
+      "feature": "temp_delta",
+      "importance": 0.046382
+    },
+    {
+      "feature": "power_load_ratio",
+      "importance": 0.040247
+    },
+    {
+      "feature": "mechanical_power_kw",
+      "importance": 0.038753
+    },
+    {
+      "feature": "rotational_speed",
+      "importance": 0.037796
+    },
+    {
+      "feature": "operating_hours",
+      "importance": 0.034348
+    },
+    {
+      "feature": "equipment_type_Rotary Kiln",
+      "importance": 0.011327
+    },
+    {
+      "feature": "equipment_type_Clinker Cooler",
+      "importance": 0.003283
+    },
+    {
+      "feature": "equipment_type_Cement Ball Mill",
+      "importance": 0.002199
+    },
+    {
+      "feature": "equipment_type_Separator",
+      "importance": 0.002048
+    },
+    {
+      "feature": "equipment_type_Grinding System",
+      "importance": 0.001928
+    },
+    {
+      "feature": "equipment_type_Industrial Motors",
+      "importance": 0.001921
+    },
+    {
+      "feature": "equipment_type_Raw Mill",
+      "importance": 0.001878
+    },
+    {
+      "feature": "equipment_type_Conveyor Belt",
+      "importance": 0.001009
+    }
+  ],
+  "model_comparisons": [
+    {
+      "model_name": "Logistic Regression",
+      "accuracy": 0.829,
+      "precision": 0.1303,
+      "recall": 0.7656,
+      "f1_score": 0.2227,
+      "f2_score": 0.3877,
+      "roc_auc": 0.8556,
+      "pr_auc": 0.4384,
+      "confusion_matrix": {
+        "tn": 1609,
+        "fp": 327,
+        "fn": 15,
+        "tp": 49
+      },
+      "expected_cost": 402,
+      "cost_weights": {
+        "false_negative": 5,
+        "false_positive": 1
+      }
+    },
+    {
+      "model_name": "Random Forest",
+      "accuracy": 0.975,
+      "precision": 0.675,
+      "recall": 0.4219,
+      "f1_score": 0.5192,
+      "f2_score": 0.4561,
+      "roc_auc": 0.8491,
+      "pr_auc": 0.5121,
+      "confusion_matrix": {
+        "tn": 1923,
+        "fp": 13,
+        "fn": 37,
+        "tp": 27
+      },
+      "expected_cost": 198,
+      "cost_weights": {
+        "false_negative": 5,
+        "false_positive": 1
+      }
+    },
+    {
+      "model_name": "XGBoost",
+      "accuracy": 0.963,
+      "precision": 0.4306,
+      "recall": 0.4844,
+      "f1_score": 0.4559,
+      "f2_score": 0.4726,
+      "roc_auc": 0.8548,
+      "pr_auc": 0.5128,
+      "confusion_matrix": {
+        "tn": 1895,
+        "fp": 41,
+        "fn": 33,
+        "tp": 31
+      },
+      "expected_cost": 206,
+      "cost_weights": {
+        "false_negative": 5,
+        "false_positive": 1
+      }
+    }
+  ],
+  "selected_metrics": {
+    "model_name": "Random Forest",
+    "accuracy": 0.975,
+    "precision": 0.675,
+    "recall": 0.4219,
+    "f1_score": 0.5192,
+    "f2_score": 0.4561,
+    "roc_auc": 0.8491,
+    "pr_auc": 0.5121,
+    "confusion_matrix": {
+      "tn": 1923,
+      "fp": 13,
+      "fn": 37,
+      "tp": 27
+    },
+    "expected_cost": 198,
+    "cost_weights": {
+      "false_negative": 5,
+      "false_positive": 1
+    }
+  },
+  "anomaly_detector": {
+    "algorithm": "IsolationForest",
+    "trained_on_normal_samples": 7744,
+    "contamination": 0.04
+  },
+  "disclaimer": "Prototype ML model trained on synthetic educational data modeled after AI4I 2020 failure dynamics. Predictions indicate estimated risk levels, not guaranteed failure dates, and require industrial validation prior to operational deployment."
+}

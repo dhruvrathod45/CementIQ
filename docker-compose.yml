@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cementiq-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cementiq}
+      POSTGRES_USER: ${POSTGRES_USER:-cementiq_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cementiq_dev_password_change_me}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-cementiq_user} -d ${POSTGRES_DB:-cementiq}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: cementiq-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: cementiq-backend
+    environment:
+      APP_NAME: ${APP_NAME:-CementIQ}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-cementiq_user}:${POSTGRES_PASSWORD:-cementiq_dev_password_change_me}@postgres:5432/${POSTGRES_DB:-cementiq}
+      REDIS_URL: redis://redis:6379/0
+      USE_INMEMORY_REDIS_FALLBACK: "false"
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-only-change-this-32-byte-minimum-secret-key-cementiq}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      JWT_ACCESS_TOKEN_EXPIRE_MINUTES: ${JWT_ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      JWT_REFRESH_TOKEN_EXPIRE_DAYS: ${JWT_REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173}
+      DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-admin@cementiq.example.com}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-CementIQ!Admin2026}
+      DEMO_MANAGER_EMAIL: ${DEMO_MANAGER_EMAIL:-manager@cementiq.example.com}
+      DEMO_MANAGER_PASSWORD: ${DEMO_MANAGER_PASSWORD:-CementIQ!Manager2026}
+      DEMO_ENGINEER_EMAIL: ${DEMO_ENGINEER_EMAIL:-engineer@cementiq.example.com}
+      DEMO_ENGINEER_PASSWORD: ${DEMO_ENGINEER_PASSWORD:-CementIQ!Engineer2026}
+      DEMO_VIEWER_EMAIL: ${DEMO_VIEWER_EMAIL:-viewer@cementiq.example.com}
+      DEMO_VIEWER_PASSWORD: ${DEMO_VIEWER_PASSWORD:-CementIQ!Viewer2026}
+      ML_MODEL_DIR: /app/ml/models
+      SIMULATOR_INTERVAL_SECONDS: ${SIMULATOR_INTERVAL_SECONDS:-5}
+      SIMULATOR_AUTO_START: ${SIMULATOR_AUTO_START:-false}
+      EMISSION_FACTOR_KG_CO2_PER_KWH: ${EMISSION_FACTOR_KG_CO2_PER_KWH:-0.72}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "/app/scripts/health_check.py", "http://localhost:8000"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
+        VITE_WS_BASE_URL: ${VITE_WS_BASE_URL:-ws://localhost:8000}
+        VITE_APP_TITLE: ${VITE_APP_TITLE:-CementIQ}
+    container_name: cementiq-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+

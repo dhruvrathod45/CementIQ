@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --charcoal-950: 16 20 24;
+    --charcoal-900: 26 32 38;
+    --charcoal-850: 32 39 46;
+    --charcoal-800: 41 49 57;
+    --charcoal-700: 54 65 74;
+    --charcoal-600: 80 91 100;
+    --gold-400: 227 189 105;
+    --gold-500: 217 164 65;
+    --gold-600: 189 136 48;
+    --cement: 115 123 131;
+    --limestone: 232 226 214;
+    --operational: 45 187 120;
+    --warning: 240 180 67;
+    --warning-200: 255 224 166;
+    --warning-300: 255 210 123;
+    --critical: 228 93 93;
+    --critical-300: 255 157 157;
+    --slate-50: 247 245 239;
+    --slate-100: 232 226 214;
+    --slate-200: 213 209 201;
+    --slate-300: 180 187 192;
+    --slate-400: 146 155 162;
+    --slate-500: 115 123 131;
+    --slate-600: 94 103 111;
+    --chart-grid: 54 65 74;
+    --chart-label: 146 155 162;
+    --chart-tooltip-bg: 32 39 46;
+    --chart-tooltip-border: 80 91 100;
+    --chart-cool: 56 189 248;
+    --font-display: 'Bahnschrift', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --charcoal-950: 245 243 237;
+    --charcoal-900: 235 231 222;
+    --charcoal-850: 255 254 250;
+    --charcoal-800: 231 226 216;
+    --charcoal-700: 211 204 192;
+    --charcoal-600: 176 167 153;
+    --gold-400: 142 99 30;
+    --gold-500: 182 124 35;
+    --gold-600: 139 90 18;
+    --cement: 99 108 115;
+    --limestone: 24 29 32;
+    --operational: 29 119 74;
+    --warning: 153 94 15;
+    --warning-200: 129 78 13;
+    --warning-300: 143 84 13;
+    --critical: 178 52 52;
+    --critical-300: 160 42 42;
+    --slate-50: 20 25 29;
+    --slate-100: 31 37 41;
+    --slate-200: 47 54 59;
+    --slate-300: 67 76 82;
+    --slate-400: 91 101 108;
+    --slate-500: 99 108 115;
+    --slate-600: 79 88 95;
+    --chart-grid: 216 209 197;
+    --chart-label: 99 108 115;
+    --chart-tooltip-bg: 255 254 250;
+    --chart-tooltip-border: 188 179 164;
+    --chart-cool: 22 121 163;
+  }
+
+  * {
+    scrollbar-color: rgb(var(--charcoal-600)) rgb(var(--charcoal-900));
+  }
+
+  body {
+    min-width: 320px;
+    background-color: rgb(var(--charcoal-950));
+    color: rgb(var(--limestone));
+    font-family:
+      Inter,
+      Bahnschrift,
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    transition-duration: 150ms;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--charcoal-900));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--charcoal-600));
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--cement));
+  }
+
+  ::selection {
+    background: rgb(217 164 65 / 30%);
+    color: rgb(var(--limestone));
+  }
+
+  :focus-visible {
+    outline-color: rgb(var(--gold-500));
+  }
+}
