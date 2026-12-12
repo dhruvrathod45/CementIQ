@@ -118,6 +118,9 @@ class Settings(BaseSettings):
             rel = url[len(prefix) :]
             db_path = (Path(__file__).resolve().parents[2] / rel).resolve()
             return f"sqlite+pysqlite:///{db_path.as_posix()}"
+        postgres_prefix = "postgresql://"
+        if url.startswith(postgres_prefix):
+            return f"postgresql+psycopg://{url[len(postgres_prefix):]}"
         return url
 
     @property

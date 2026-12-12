@@ -16,6 +16,13 @@ export interface TokenResponse {
   user: UserProfile;
 }
 
+export interface DemoAccount {
+  email: string;
+  password: string;
+  role: string;
+  access_level: string;
+}
+
 export interface PaginatedResponse<T> {
   items: T[];
   total: number;

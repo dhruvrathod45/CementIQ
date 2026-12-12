@@ -26,6 +26,13 @@ class UserOut(BaseModel):
     created_at: datetime
 
 
+class DemoAccountOut(BaseModel):
+    email: EmailStr
+    password: str
+    role: str
+    access_level: str
+
+
 class TokenResponse(BaseModel):
     access_token: str
     refresh_token: str

@@ -18,7 +18,14 @@ from app.core.security import (
     verify_password,
 )
 from app.models.user import User
-from app.schemas.auth import TokenResponse, UserOut
+from app.schemas.auth import DemoAccountOut, TokenResponse, UserOut
+
+DEMO_ACCOUNT_ACCESS_LEVELS = {
+    "Administrator": "Full access, including equipment deletion",
+    "Plant Manager": "Full plant operations and equipment deletion",
+    "Maintenance Engineer": "Operational access; no equipment deletion",
+    "Viewer": "Read-only equipment and sensor access",
+}
 
 
 def serialize_user(user: User) -> UserOut:
@@ -33,6 +40,43 @@ def serialize_user(user: User) -> UserOut:
         is_active=user.is_active,
         created_at=user.created_at,
     )
+
+
+def get_working_demo_accounts(db: Session) -> list[DemoAccountOut]:
+    """Return configured demo credentials that match active seeded accounts."""
+    settings = get_settings()
+    configured_accounts = [
+        (settings.demo_admin_email, settings.demo_admin_password, "Administrator"),
+        (settings.demo_manager_email, settings.demo_manager_password, "Plant Manager"),
+        (settings.demo_engineer_email, settings.demo_engineer_password, "Maintenance Engineer"),
+        (settings.demo_viewer_email, settings.demo_viewer_password, "Viewer"),
+    ]
+    accounts: list[DemoAccountOut] = []
+    seen_emails: set[str] = set()
+
+    for email, password, expected_role in configured_accounts:
+        normalized_email = email.lower().strip()
+        if normalized_email in seen_emails:
+            continue
+        seen_emails.add(normalized_email)
+        user = db.execute(select(User).where(User.email == normalized_email)).scalar_one_or_none()
+        if (
+            user is None
+            or not user.is_active
+            or user.role is None
+            or user.role.name != expected_role
+            or not verify_password(password, user.password_hash)
+        ):
+            continue
+        accounts.append(
+            DemoAccountOut(
+                email=normalized_email,
+                password=password,
+                role=expected_role,
+                access_level=DEMO_ACCOUNT_ACCESS_LEVELS[expected_role],
+            )
+        )
+    return accounts
 
 
 def authenticate_user(db: Session, email: str, password: str) -> TokenResponse:

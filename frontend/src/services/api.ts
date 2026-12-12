@@ -3,6 +3,7 @@ import type {
   AlertItem,
   DashboardAnalytics,
   DashboardOverview,
+  DemoAccount,
   Equipment,
   EnergyAnalytics,
   MaintenanceOrder,
@@ -77,6 +78,7 @@ apiClient.interceptors.response.use(
 );
 
 export const authApi = {
+  demoAccounts: async () => (await apiClient.get<DemoAccount[]>('/auth/demo-accounts')).data,
   login: async (email: string, password: string) =>
     (await apiClient.post<TokenResponse>('/auth/login', { email, password })).data,
   logout: async () => (await apiClient.post('/auth/logout')).data,

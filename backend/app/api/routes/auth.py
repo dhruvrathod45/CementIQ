@@ -2,22 +2,35 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user, oauth2_scheme
+from app.core.config import get_settings
 from app.db.session import get_db
 from app.models.user import User
-from app.schemas.auth import LoginRequest, RefreshRequest, TokenResponse, UserOut
+from app.schemas.auth import DemoAccountOut, LoginRequest, RefreshRequest, TokenResponse, UserOut
 from app.schemas.common import MessageResponse
 from app.services.auth_service import (
     authenticate_user,
+    get_working_demo_accounts,
     refresh_access_token,
     revoke_jwt,
     serialize_user,
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+@router.get("/demo-accounts", response_model=list[DemoAccountOut])
+def list_demo_accounts(db: Session = Depends(get_db)) -> list[DemoAccountOut]:
+    """List usable demo credentials only in development and test environments."""
+    if get_settings().environment.lower() not in {"development", "test"}:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Demo account listing is not available.",
+        )
+    return get_working_demo_accounts(db)
 
 
 @router.post("/login", response_model=TokenResponse)

@@ -1,12 +1,15 @@
 import React from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { LoginPage } from '@/pages/LoginPage';
 import { ToastProvider } from '@/context/ToastContext';
 
-const mockLogin = vi.fn();
+const { mockLogin, mockDemoAccounts } = vi.hoisted(() => ({
+  mockLogin: vi.fn(),
+  mockDemoAccounts: vi.fn(),
+}));
 
 vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({
@@ -19,7 +22,25 @@ vi.mock('@/context/AuthContext', () => ({
   }),
 }));
 
+vi.mock('@/services/api', () => ({
+  authApi: {
+    demoAccounts: mockDemoAccounts,
+  },
+}));
+
 describe('LoginPage', () => {
+  beforeEach(() => {
+    mockLogin.mockReset();
+    mockDemoAccounts.mockReset().mockResolvedValue([
+      {
+        email: 'admin@cementiq.example.com',
+        password: 'CementIQ!Admin2026',
+        role: 'Administrator',
+        access_level: 'Full access, including equipment deletion',
+      },
+    ]);
+  });
+
   it('validates the form and submits credentials entered by the user', async () => {
     const user = userEvent.setup();
     render(
@@ -37,13 +58,39 @@ describe('LoginPage', () => {
       expect(screen.getByText(/valid email address/i)).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/browser does not prefill demo passwords/i)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /administrator/i })).not.toBeInTheDocument();
+    expect(await screen.findByText('admin@cementiq.example.com')).toBeInTheDocument();
+    expect(screen.getByText('CementIQ!Admin2026')).toBeInTheDocument();
+    expect(screen.getByText('Full access, including equipment deletion')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /use account/i }));
+    expect(screen.getByLabelText(/email address/i)).toHaveValue('admin@cementiq.example.com');
+    expect(screen.getByLabelText(/password/i)).toHaveValue('CementIQ!Admin2026');
+    await user.clear(screen.getByLabelText(/email address/i));
+    await user.clear(screen.getByLabelText(/password/i));
     await user.type(screen.getByLabelText(/email address/i), 'admin@example.test');
     await user.type(screen.getByLabelText(/password/i), 'development-password');
     await user.click(screen.getByRole('button', { name: /sign in/i }));
     await waitFor(() => {
       expect(mockLogin).toHaveBeenCalledWith('admin@example.test', 'development-password');
     });
+  });
+
+  it('redirects successful sign-ins to the overview dashboard', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <ToastProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/" element={<div>Overview Dashboard</div>} />
+          </Routes>
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+
+    await user.type(screen.getByLabelText(/email address/i), 'demo@example.test');
+    await user.type(screen.getByLabelText(/password/i), 'development-password');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    expect(await screen.findByText('Overview Dashboard')).toBeInTheDocument();
   });
 });

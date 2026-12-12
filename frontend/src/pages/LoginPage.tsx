@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/context/ToastContext';
+import { authApi } from '@/services/api';
+import type { DemoAccount } from '@/types/api';
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -21,15 +23,37 @@ export const LoginPage: React.FC = () => {
   const { pushToast } = useToast();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [demoAccounts, setDemoAccounts] = useState<DemoAccount[]>([]);
+  const [demoAccountsError, setDemoAccountsError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
+
+  useEffect(() => {
+    let active = true;
+    authApi
+      .demoAccounts()
+      .then((accounts) => {
+        if (active) setDemoAccounts(accounts);
+      })
+      .catch(() => {
+        if (active) {
+          setDemoAccountsError(
+            'Demo account details are unavailable. Check that the development API is running.',
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
@@ -118,9 +142,46 @@ export const LoginPage: React.FC = () => {
               Development demo accounts
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-              Account details are listed in the project README. Enter credentials manually; the
-              browser does not prefill demo passwords.
+              Credentials are shown only for active development accounts. Enter them manually or select an account to fill the form.
             </p>
+            {demoAccountsError && (
+              <p role="status" className="mt-2 text-xs text-amber-300">
+                {demoAccountsError}
+              </p>
+            )}
+            {demoAccounts.length > 0 && (
+              <div className="mt-3 space-y-2" aria-label="Available demo accounts">
+                {demoAccounts.map((account) => (
+                  <div
+                    key={account.email}
+                    className="rounded-lg border border-charcoal-700 bg-charcoal-900/60 p-3 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-semibold text-slate-200">{account.role}</p>
+                        <p className="mt-0.5 text-slate-400">{account.access_level}</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="shrink-0 text-gold-400 hover:text-gold-300"
+                        onClick={() => {
+                          setValue('email', account.email);
+                          setValue('password', account.password);
+                        }}
+                      >
+                        Use account
+                      </button>
+                    </div>
+                    <p className="mt-2 break-all text-slate-300">
+                      Email: <code>{account.email}</code>
+                    </p>
+                    <p className="mt-1 break-all text-slate-300">
+                      Password: <code>{account.password}</code>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

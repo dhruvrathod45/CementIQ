@@ -244,7 +244,7 @@ alembic upgrade head
 
 ## 17. Database Seeding Commands
 
-From the repository root (with the backend virtual environment activated):
+The canonical seed entrypoint is `scripts/seed_database.py` in the repository root (there is no separate `backend/scripts/seed_database.py`). Docker runs this same script during development/test startup. Run it from the repository root:
 
 **Windows PowerShell:**
 ```powershell
@@ -332,16 +332,18 @@ Interactive OpenAPI documentation is automatically served at `http://localhost:8
 
 ## 25. Demo Account Instructions
 
-Development demo accounts seeded by `scripts/seed_database.py`:
+Development demo accounts seeded by `scripts/seed_database.py`. The login page displays the email, password, role, and access level for active seeded accounts whose password matches the configured demo password. Use the full email address; all four accounts use the `@cementiq.example.com` email suffix:
 
-| Role | Display Name | Email | Initial Password |
-|---|---|---|---|
-| Administrator | Dhruv Alpesh Rathod | `admin@cementiq.example.com` | `CementIQ!Admin2026` |
-| Plant Manager | Priya Sharma (Demo Manager) | `manager@cementiq.example.com` | `CementIQ!Manager2026` |
-| Maintenance Engineer | Rohan Mehta (Demo Engineer) | `engineer@cementiq.example.com` | `CementIQ!Engineer2026` |
-| Viewer (Read-Only) | Neha Iyer (Demo Viewer) | `viewer@cementiq.example.com` | `CementIQ!Viewer2026` |
+| Account role | Access level | Display Name | Email | Initial password |
+|---|---|---|---|---|
+| Administrator | Full access to all 9 permissions, including equipment deletion | Dhruv Alpesh Rathod | `admin@cementiq.example.com` | `CementIQ!Admin2026` |
+| Plant Manager | Full access to all 9 permissions, including equipment deletion | Priya Sharma (Demo Manager) | `manager@cementiq.example.com` | `CementIQ!Manager2026` |
+| Maintenance Engineer | Operational access to 8 permissions; cannot delete equipment | Rohan Mehta (Demo Engineer) | `engineer@cementiq.example.com` | `CementIQ!Engineer2026` |
+| Viewer | Read-only access to equipment and sensor data | Neha Iyer (Demo Viewer) | `viewer@cementiq.example.com` | `CementIQ!Viewer2026` |
 
 > **Security Note:** These credentials are strictly for local development and evaluation. Change all passwords and JWT secrets before any shared or production deployment.
+>
+> Docker Compose environment variables or a root `.env` file can override these defaults. The table shows each account's initial password. Seeding creates missing demo users but deliberately does not reset existing users' passwords, so a persistent `postgres_data` volume keeps any previously set password after restarts. Keep the `DEMO_*` settings at their documented defaults when creating accounts that should use the table credentials.
 
 ## 26. Test Commands
 

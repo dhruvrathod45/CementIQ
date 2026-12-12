@@ -11,6 +11,26 @@ from app.core.config import Settings
 from app.db import seed
 
 
+@pytest.mark.parametrize(
+    ("database_url", "expected_url"),
+    [
+        (
+            "postgresql://db-user:db-password@ep-example.neon.tech/cementiq?sslmode=require",
+            "postgresql+psycopg://db-user:db-password@ep-example.neon.tech/cementiq?sslmode=require",
+        ),
+        (
+            "postgresql+psycopg://db-user:db-password@ep-example.neon.tech/cementiq?sslmode=require",
+            "postgresql+psycopg://db-user:db-password@ep-example.neon.tech/cementiq?sslmode=require",
+        ),
+    ],
+)
+def test_postgresql_url_uses_psycopg_driver(
+    database_url: str,
+    expected_url: str,
+) -> None:
+    assert Settings(database_url=database_url).resolved_database_url == expected_url
+
+
 def test_production_settings_reject_development_defaults() -> None:
     with pytest.raises(ValidationError, match="Invalid production configuration"):
         Settings(environment="production")
