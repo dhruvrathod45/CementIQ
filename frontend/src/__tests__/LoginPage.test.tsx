@@ -57,6 +57,7 @@ describe('LoginPage', () => {
     );
 
     expect(screen.getByText(/DEMO ENVIRONMENT/i)).toBeInTheDocument();
+    expect(screen.getByText(/Change demo passwords before production use/i)).toBeInTheDocument();
 
     expect(mockDemoAccounts).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: /sign in/i }));
@@ -115,6 +116,15 @@ describe('LoginPage', () => {
     );
 
     expect(mockDemoAccounts).not.toHaveBeenCalled();
+    expect(
+      screen.getByText(
+        'CementIQ uses simulated educational plant telemetry and prototype ML models. It is intended as a demonstration platform.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/DEMO ENVIRONMENT/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Change demo passwords before production use/i),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText('Development demo accounts')).not.toBeInTheDocument();
     expect(
       screen.queryByText(/Demo account details are unavailable/i),

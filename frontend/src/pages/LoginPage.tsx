@@ -86,8 +86,17 @@ export const LoginPage: React.FC = () => {
 
         <div className="rounded-xl border border-charcoal-700 bg-charcoal-850 p-6 shadow-2xl">
           <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
-            <strong>DEMO ENVIRONMENT:</strong> Uses synthetic educational plant telemetry and
-            prototype ML risk models. Change demo passwords before production use.
+            {import.meta.env.DEV ? (
+              <>
+                <strong>DEMO ENVIRONMENT:</strong> Uses synthetic educational plant telemetry and
+                prototype ML risk models. Change demo passwords before production use.
+              </>
+            ) : (
+              <>
+                CementIQ uses simulated educational plant telemetry and prototype ML models. It is
+                intended as a demonstration platform.
+              </>
+            )}
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
