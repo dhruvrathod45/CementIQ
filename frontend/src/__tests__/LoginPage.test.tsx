@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -29,7 +29,12 @@ vi.mock('@/services/api', () => ({
 }));
 
 describe('LoginPage', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   beforeEach(() => {
+    vi.stubEnv('DEV', true);
     mockLogin.mockReset();
     mockDemoAccounts.mockReset().mockResolvedValue([
       {
@@ -53,6 +58,7 @@ describe('LoginPage', () => {
 
     expect(screen.getByText(/DEMO ENVIRONMENT/i)).toBeInTheDocument();
 
+    expect(mockDemoAccounts).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole('button', { name: /sign in/i }));
     await waitFor(() => {
       expect(screen.getByText(/valid email address/i)).toBeInTheDocument();
@@ -92,5 +98,34 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     expect(await screen.findByText('Overview Dashboard')).toBeInTheDocument();
+  });
+
+  it('does not request demo accounts or show the development section in production', async () => {
+    const user = userEvent.setup();
+    vi.stubEnv('DEV', false);
+    mockLogin.mockResolvedValue(undefined);
+    mockDemoAccounts.mockRejectedValue(new Error('Demo accounts unavailable'));
+
+    render(
+      <MemoryRouter>
+        <ToastProvider>
+          <LoginPage />
+        </ToastProvider>
+      </MemoryRouter>,
+    );
+
+    expect(mockDemoAccounts).not.toHaveBeenCalled();
+    expect(screen.queryByText('Development demo accounts')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Demo account details are unavailable/i),
+    ).not.toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/email address/i), 'user@example.test');
+    await user.type(screen.getByLabelText(/password/i), 'valid-password');
+    await user.click(screen.getByRole('button', { name: /sign in/i }));
+
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalledWith('user@example.test', 'valid-password');
+    });
   });
 });

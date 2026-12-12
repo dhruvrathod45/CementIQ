@@ -37,6 +37,8 @@ export const LoginPage: React.FC = () => {
   });
 
   useEffect(() => {
+    if (!import.meta.env.DEV) return;
+
     let active = true;
     authApi
       .demoAccounts()
@@ -136,53 +138,56 @@ export const LoginPage: React.FC = () => {
             </Button>
           </form>
 
-          <div className="mt-6 border-t border-charcoal-700 pt-4">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-              <ShieldCheck className="h-3.5 w-3.5 text-gold-400" />
-              Development demo accounts
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
-              Credentials are shown only for active development accounts. Enter them manually or select an account to fill the form.
-            </p>
-            {demoAccountsError && (
-              <p role="status" className="mt-2 text-xs text-amber-300">
-                {demoAccountsError}
+          {import.meta.env.DEV && (
+            <div className="mt-6 border-t border-charcoal-700 pt-4">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+                <ShieldCheck className="h-3.5 w-3.5 text-gold-400" />
+                Development demo accounts
               </p>
-            )}
-            {demoAccounts.length > 0 && (
-              <div className="mt-3 space-y-2" aria-label="Available demo accounts">
-                {demoAccounts.map((account) => (
-                  <div
-                    key={account.email}
-                    className="rounded-lg border border-charcoal-700 bg-charcoal-900/60 p-3 text-xs"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold text-slate-200">{account.role}</p>
-                        <p className="mt-0.5 text-slate-400">{account.access_level}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                Credentials are shown only for active development accounts. Enter them manually or
+                select an account to fill the form.
+              </p>
+              {demoAccountsError && (
+                <p role="status" className="mt-2 text-xs text-amber-300">
+                  {demoAccountsError}
+                </p>
+              )}
+              {demoAccounts.length > 0 && (
+                <div className="mt-3 space-y-2" aria-label="Available demo accounts">
+                  {demoAccounts.map((account) => (
+                    <div
+                      key={account.email}
+                      className="rounded-lg border border-charcoal-700 bg-charcoal-900/60 p-3 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-semibold text-slate-200">{account.role}</p>
+                          <p className="mt-0.5 text-slate-400">{account.access_level}</p>
+                        </div>
+                        <button
+                          type="button"
+                          className="shrink-0 text-gold-400 hover:text-gold-300"
+                          onClick={() => {
+                            setValue('email', account.email);
+                            setValue('password', account.password);
+                          }}
+                        >
+                          Use account
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        className="shrink-0 text-gold-400 hover:text-gold-300"
-                        onClick={() => {
-                          setValue('email', account.email);
-                          setValue('password', account.password);
-                        }}
-                      >
-                        Use account
-                      </button>
+                      <p className="mt-2 break-all text-slate-300">
+                        Email: <code>{account.email}</code>
+                      </p>
+                      <p className="mt-1 break-all text-slate-300">
+                        Password: <code>{account.password}</code>
+                      </p>
                     </div>
-                    <p className="mt-2 break-all text-slate-300">
-                      Email: <code>{account.email}</code>
-                    </p>
-                    <p className="mt-1 break-all text-slate-300">
-                      Password: <code>{account.password}</code>
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
